@@ -1,0 +1,41 @@
+MA PENDERIE — mise en ligne avec GitHub Pages
+=============================================
+
+À faire depuis un ordinateur, une seule fois.
+
+1. Crée un compte gratuit sur https://github.com (bouton « Sign up »).
+   Ton nom d'utilisateur apparaîtra dans l'adresse de l'appli : choisis-le neutre.
+
+2. En haut à droite : « + », puis « New repository ».
+   Donne-lui un nom discret (par exemple « garde-robe-7k2 »).
+   Laisse-le en « Public » (obligatoire en gratuit), puis « Create repository ».
+
+3. Décompresse ce zip. Ouvre le dossier « ma-penderie ».
+
+4. Dans ton dépôt : « uploading an existing file » (ou « Add file » › « Upload files »).
+   Glisse TOUT le CONTENU du dossier (index.html, sw.js, les icônes, le dossier fonts…),
+   pas le dossier lui-même. Puis « Commit changes ».
+
+5. « Settings » › « Pages » (menu de gauche).
+   « Source » : « Deploy from a branch ». « Branch » : « main » et « / (root) ». « Save ».
+
+6. Attends une à deux minutes et recharge la page : l'adresse du site s'affiche
+   (du type https://ton-pseudo.github.io/garde-robe-7k2/).
+
+7. Teste sur ton téléphone, puis envoie cette adresse à ta copine.
+   Elle l'ouvre et installe l'appli : le bouton « Aide » de l'appli explique comment.
+
+Mettre à jour plus tard :
+Dans le dépôt, « Add file » › « Upload files », glisse les nouveaux fichiers
+(ils remplacent les anciens), puis « Commit changes ». Ses vêtements ne sont pas touchés.
+
+Discrétion :
+- La page demande aux moteurs de recherche de ne pas la référencer.
+- Le code de l'appli est public, mais il ne contient rien de personnel.
+- Ses vêtements, photos et tenues restent uniquement sur son téléphone :
+  personne d'autre ne peut les voir. Pense à lui rappeler la sauvegarde (onglet Stats).
+- Ne supprime pas le dépôt, sinon l'appli ne pourra plus s'ouvrir.
+
+Crédits :
+- Polices EB Garamond, Bree Serif et Belleza : licence SIL Open Font License 1.1 (textes dans le dossier fonts).
+- Données météo : Open-Meteo.com, licence CC BY 4.0.
