@@ -35,6 +35,9 @@ button{cursor:pointer;border:0;background:none}
 .btn:disabled{opacity:.5}
 .muted{color:var(--mut)}
 [hidden]{display:none!important}
+img,svg{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.tile img,.board img,.big img,.photo img,.cab-it img,.ghost img,.mini img{pointer-events:none}
+.tile,.board,.big,.cab,.strip,.grid,.olist{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -332,7 +335,9 @@ collant:'<path d="M33 6H67L64 94H55L50 34 45 94H36Z"/>'};
 function sil(cat,col){const c=COLM[col];const f=c&&c.h?c.h:'url(#pp)';
  return `<svg viewBox="0 0 100 100" aria-hidden="true" style="background:var(--blush)"><g fill="${f}" stroke="rgba(0,0,0,.28)" stroke-width="1.6" stroke-linejoin="round" transform="translate(10 10) scale(.8)">${SIL[cat]||SIL.acc}</g></svg>`}
 const src=i=>i.photo&&(i.photo.a?'/_blob/'+i.photo.a:i.photo.d)||'';
-const pic=i=>{const s=src(i);return s?`<img src="${esc(s)}" alt="" loading="lazy">`:sil(i.cat,i.color)};
+const pic=i=>{const s=src(i);return s?`<img src="${esc(s)}" alt="" loading="lazy" draggable="false">`:sil(i.cat,i.color)};
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('img,svg,.tile,.cab-it,.board'))e.preventDefault()});
 const sw=k=>{const c=COLM[k];return c?`<i class="sw${c.h?'':' pr'}" style="${c.h?'background:'+c.h:''}"></i>`:''};
 const heart='<svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>';
 
@@ -758,9 +763,9 @@ function norm(c){const b=cbx(itm(c.id));if(typeof c.y!=='number')c.y=b[2];if(typ
 
 const cabPng={},cabBusy={};
 function cabPic(i){const s=src(i);if(!s)return sil(i.cat,i.color);
- if(cabPng[i.id]&&cabPng[i.id].s===s)return `<img src="${esc(cabPng[i.id].u)}" alt="">`;
+ if(cabPng[i.id]&&cabPng[i.id].s===s)return `<img src="${esc(cabPng[i.id].u)}" alt="" draggable="false">`;
  if(!cabBusy[i.id]){cabBusy[i.id]=1;const im=new Image();im.onload=()=>{let u=s;try{const c=shrink(im,700),r=cutoutA(c,'leger');if(r)u=r.toDataURL('image/png')}catch(e){}cabPng[i.id]={s,u};cabBusy[i.id]=0;if(S.view==='outfits')rCab()};im.onerror=()=>{cabBusy[i.id]=0};im.src=s}
- return `<img src="${esc(s)}" alt="" style="opacity:0">`}
+ return `<img src="${esc(s)}" alt="" draggable="false" style="opacity:0">`}
 function rCab(){
  S.cab=S.cab.filter(c=>itm(c.id)).map(norm);
  $('#cab-in').innerHTML=S.cab.map((c,k)=>{const i=itm(c.id),b=cbx(i);return `<div class="cab-it${k===S.cabSel?' sel':''}" data-k="${k}" style="width:${b[0]}%;height:${b[1]}%;top:${c.y}%;z-index:${10+c.z}">${cabPic(i)}</div>`}).join('');
