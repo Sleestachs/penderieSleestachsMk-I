@@ -160,10 +160,44 @@ select.in{width:auto;flex:none}
 .ocard h4{margin:8px 4px 0;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ocard p{margin:0 4px 4px;font-size:13px;color:var(--mut)}
 </style>
+<style>
+.cab{position:relative;isolation:isolate;z-index:0;background:#fff;border:1.5px solid var(--line);border-radius:26px;height:min(62vh,580px);min-height:380px;overflow:hidden;margin:6px 0 10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cab.over{outline:3px dashed var(--acc2);outline-offset:-6px}
+.cab-add{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;background:var(--acc);color:#123524;z-index:60;display:grid;place-items:center;padding:0}
+.cab-add svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;display:block}
+.cab-menu{position:absolute;top:64px;right:10px;z-index:70;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(10,40,25,.18);padding:6px;width:min(250px,80%)}
+.cab-menu button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 12px;border-radius:10px;font-size:17px;text-align:left}
+.cab-menu button span{color:var(--mut);font-size:15px}
+.cab-menu button:hover,.cab-menu button[aria-pressed=true]{background:var(--blush)}
+.cab-in{position:absolute;inset:66px 12px 14px}
+.cab-in:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1.5px dashed #d6e3db}
+.cab-it{position:absolute;left:50%;transform:translateX(-50%);touch-action:none;cursor:grab;display:flex;align-items:flex-start;justify-content:center}
+.cab-it img,.cab-it svg{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.cab-it svg{width:100%;height:100%}
+.cab-it.sel{outline:2.5px dashed var(--acc2);outline-offset:3px;border-radius:8px}
+.cab-it.moving{cursor:grabbing;filter:drop-shadow(0 6px 10px rgba(10,40,25,.25))}
+.cab-it.out{opacity:.35}
+.cab-ctx{position:absolute;z-index:80;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(10,40,25,.22);padding:5px;display:flex;flex-direction:column;min-width:170px}
+.cab-ctx button{min-height:46px;padding:0 14px;border-radius:9px;text-align:left;font-size:17px}
+.cab-ctx button:hover{background:var(--blush)}
+.cab-empty{position:absolute;left:24px;right:24px;top:45%;text-align:center;color:#5a6e65;margin:0;font-size:17px}
+.cab-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.cab-tools .btn{flex:1 1 30%}
+#cab-strip>button{touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#cab-strip img{-webkit-user-drag:none}
+.ghost{position:fixed;z-index:40;pointer-events:none;width:96px;transform:translate(-50%,-60%);opacity:.9;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(10,40,25,.25)}
+.ghost img,.ghost svg{display:block;width:100%;height:auto}
+</style>
 <section id="v-outfits" hidden>
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><h2 style="font-size:28px;flex:1">Mes tenues</h2><button class="btn p" id="o-new">Composer</button></div>
-  <button class="how" data-help="outfit" style="margin:-8px 0 8px">Comment ça marche&nbsp;?</button>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h2 style="font-size:28px;flex:1">Mes tenues</h2><button class="btn p" id="o-new">Composer</button></div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px"><button class="how" data-help="outfit" style="margin:0">Comment ça marche&nbsp;?</button><button class="how" id="go-cab" style="margin:0">Aller à la cabine d'essayage</button></div>
   <div class="olist" id="o-list"></div>
+  <h2 id="cab-h" style="font-size:28px;margin:34px 0 2px;scroll-margin-top:90px">Cabine d'essayage</h2>
+  <button class="how" data-help="cabine">Comment ça marche&nbsp;?</button>
+  <div class="cab" id="cab"><button class="cab-add" id="cab-add" aria-label="Choisir une rubrique" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="cab-menu" id="cab-menu" hidden></div><div class="cab-in" id="cab-in"></div><div class="cab-ctx" id="cab-ctx" hidden><button data-cx="front">Passer devant</button><button data-cx="back">Passer derrière</button><button data-cx="del">Retirer</button></div><p class="cab-empty" id="cab-empty">Tap sur le <b>+</b> pour choisir une rubrique, puis fais glisser un vêtement ici.</p></div>
+  <div class="cab-tools" id="cab-tools" hidden><button class="btn g" data-ct="up">Monter</button><button class="btn g" data-ct="down">Descendre</button><button class="btn g" data-ct="front">Devant</button><button class="btn g" data-ct="back">Derrière</button><button class="btn g" data-ct="del">Retirer</button></div>
+  <div id="cab-drawer" hidden><div class="lbl" id="cab-dt" style="font-size:15px"></div><div class="strip" id="cab-strip"></div><p class="muted" style="font-size:15px;margin:2px 0 0">Fais glisser un vêtement dans la cabine, ou tap dessus.</p></div>
+  <div class="acts" style="margin:12px 0 10px"><button class="btn p" id="cab-save">Enregistrer la tenue</button><button class="btn g" id="cab-clear">Vider la cabine</button></div>
 </section>
 
 <style>
@@ -435,7 +469,7 @@ $('#c-q').oninput=e=>{S.q=e.target.value;rCloset()};
 $('#c-sort').onchange=e=>{S.sort=e.target.value;rCloset()};
 
 /* ---------- outfits ---------- */
-function rOutfits(){
+function rOutfits(){rCab();
  const L=S.outfits;
  $('#o-list').innerHTML=L.length?L.map(o=>{const ids=(o.items||[]).filter(id=>S.items.some(i=>i.id===id));const w=(o.wears||[]).length;
   return `<button class="ocard" data-id="${esc(o.id)}"><div class="board">${board(ids)}</div><h4>${esc(o.name||'Tenue')}</h4><p>${w?'portée '+w+' fois':'pas encore portée'}</p></button>`}).join('')
@@ -443,6 +477,8 @@ function rOutfits(){
  $('#o-list').onclick=e=>{const x=e.target.closest('[data-id]');x&&outfitDetail(x.dataset.id)};
 }
 $('#o-new').onclick=()=>outfitForm({});
+
+
 
 /* ---------- stats ---------- */
 function bars(rows,max){return rows.map(r=>`<div class="bar"><span>${r.sw||''}${esc(r.l)}</span><div><i style="width:${max?Math.max(3,r.v/max*100):0}%;${r.c?'background:'+r.c:''}"></i></div><em>${r.v}</em></div>`).join('')}
@@ -509,6 +545,40 @@ function cutout(src,lvl){
  for(let k=0;k<od.data.length;k++)od.data[k]=255;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x,a=A[i];if(!a)continue;const k=((y-y0+mg)*ow+(x-x0+mg))*4;
   for(let c=0;c<3;c++)od.data[k+c]=Math.round(d[i*4+c]*a+255*(1-a))}
+ ox.putImageData(od,0,0);o.fg=fg/N;return o}
+function cutoutA(src,lvl){
+ const T={leger:[20,4,60],normal:[32,7,45],fort:[48,11,32]}[lvl]||[32,7,45];
+ const w=src.width,h=src.height,N=w*h,d=src.getContext('2d').getImageData(0,0,w,h).data;
+ const L=new Float32Array(N);for(let i=0;i<N;i++)L[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];
+ const G=new Float32Array(N);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;
+  const gx=L[i-w+1]+2*L[i+1]+L[i+w+1]-L[i-w-1]-2*L[i-1]-L[i+w-1],gy=L[i+w-1]+2*L[i+w]+L[i+w+1]-L[i-w-1]-2*L[i-w]-L[i-w+1];G[i]=Math.hypot(gx,gy)/4}
+ const bs=[];for(let i=0;i<w;i++){bs.push(i,(h-1)*w+i)}for(let j=0;j<h;j++){bs.push(j*w,j*w+w-1)}
+ const med=k=>{const a=bs.map(i=>d[i*4+k]).sort((p,q)=>p-q);return a[a.length>>1]};
+ const bg=[med(0),med(1),med(2)];
+ const cd=(r,g,b)=>{const Y=.299*r+.587*g+.114*b,U=-.169*r-.331*g+.5*b,V=.5*r-.419*g-.081*b;return Math.sqrt(Y*Y+4*U*U+4*V*V)};
+ const db=i=>cd(d[i*4]-bg[0],d[i*4+1]-bg[1],d[i*4+2]-bg[2]);
+ const dp=(i,j)=>cd(d[i*4]-d[j*4],d[i*4+1]-d[j*4+1],d[i*4+2]-d[j*4+2]);
+ const m=new Uint8Array(N),q=new Int32Array(N);let qh=0,qt=0;
+ for(const i of bs)if(!m[i]&&db(i)<T[0]*1.5){m[i]=1;q[qt++]=i}
+ while(qh<qt){const p=q[qh++],px=p%w;
+  const nb=[px>0?p-1:-1,px<w-1?p+1:-1,p-w,p+w];
+  for(const n of nb){if(n<0||n>=N||m[n])continue;const b=db(n);
+   if((b<T[0]&&G[n]<T[2])||(dp(n,p)<T[1]&&b<T[0]*2.5&&G[n]<T[2]*1.5)){m[n]=1;q[qt++]=n}}}
+ // fill: remove tiny fg islands by keeping fg pixels count
+ let fg=0,x0=w,y0=h,x1=0,y1=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!m[y*w+x]){fg++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(fg<N*.04||fg>N*.97)return null;
+ // alpha with soft edge
+ const A=new Float32Array(N);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(m[i])continue;let c=0,t=0;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;t++;if(!m[yy*w+xx])c++}
+  A[i]=c/t}
+ const mg=0,ow=x1-x0+1+2*mg,oh=y1-y0+1+2*mg;
+ const o=document.createElement('canvas');o.width=ow;o.height=oh;const ox=o.getContext('2d'),od=ox.createImageData(ow,oh);
+ 
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x,a=A[i];if(!a)continue;const k=((y-y0+mg)*ow+(x-x0+mg))*4;
+  for(let c=0;c<3;c++)od.data[k+c]=d[i*4+c];od.data[k+3]=Math.round(255*a)}
  ox.putImageData(od,0,0);o.fg=fg/N;return o}
 
 function itemForm(id){
@@ -676,6 +746,78 @@ function rWx(){const el=$('#wx');if(!el)return;
  $('#wx-city').onclick=()=>{WX.edit=true;rWx()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wxFetch(false)});
 
+
+/* ---------- cabine d'essayage ---------- */
+// boîte de chaque rubrique en % de la zone : [largeur, hauteur, position haute par défaut, plan par défaut]
+const CB={acc:[26,13,0,7],veste:[58,40,3,6],haut:[52,30,5,5],robe:[50,48,5,4],bas:[44,26,31,4],sac:[30,18,34,7],collant:[32,46,38,2],chaussures:[38,14,85,3]};
+const cbx=i=>CB[(i||{}).cat]||[34,20,40,5];
+S.cab=(()=>{let a=[];try{a=JSON.parse(LS.get('penderie-cabine')||'[]')}catch(e){}return a.map(x=>typeof x==='string'?{id:x}:x).filter(x=>x&&x.id)})();S.cabSel=-1;S.cabCat='';
+const saveCab=()=>LS.set('penderie-cabine',JSON.stringify(S.cab));
+const itm=id=>S.items.find(i=>i.id===id);
+function norm(c){const b=cbx(itm(c.id));if(typeof c.y!=='number')c.y=b[2];if(typeof c.z!=='number')c.z=b[3];c.y=Math.max(0,Math.min(100-b[1],c.y));return c}
+
+const cabPng={},cabBusy={};
+function cabPic(i){const s=src(i);if(!s)return sil(i.cat,i.color);
+ if(cabPng[i.id]&&cabPng[i.id].s===s)return `<img src="${esc(cabPng[i.id].u)}" alt="">`;
+ if(!cabBusy[i.id]){cabBusy[i.id]=1;const im=new Image();im.onload=()=>{let u=s;try{const c=shrink(im,700),r=cutoutA(c,'leger');if(r)u=r.toDataURL('image/png')}catch(e){}cabPng[i.id]={s,u};cabBusy[i.id]=0;if(S.view==='outfits')rCab()};im.onerror=()=>{cabBusy[i.id]=0};im.src=s}
+ return `<img src="${esc(s)}" alt="" style="opacity:0">`}
+function rCab(){
+ S.cab=S.cab.filter(c=>itm(c.id)).map(norm);
+ $('#cab-in').innerHTML=S.cab.map((c,k)=>{const i=itm(c.id),b=cbx(i);return `<div class="cab-it${k===S.cabSel?' sel':''}" data-k="${k}" style="width:${b[0]}%;height:${b[1]}%;top:${c.y}%;z-index:${10+c.z}">${cabPic(i)}</div>`}).join('');
+ $('#cab-in').querySelectorAll('img').forEach(m=>{m.draggable=false;m.removeAttribute('loading')});
+ $('#cab-empty').hidden=S.cab.length>0;$('#cab-tools').hidden=S.cabSel<0;$('#cab-ctx').hidden=true;
+ $('#cab-save').disabled=!S.cab.length;$('#cab-clear').disabled=!S.cab.length;
+ const cats=CATS.filter(c=>S.items.some(i=>i.cat===c[0]));
+ $('#cab-menu').innerHTML=cats.length?cats.map(([k,l])=>`<button data-cc="${k}" aria-pressed="${k===S.cabCat}">${esc(l)}<span>${S.items.filter(i=>i.cat===k).length}</span></button>`).join(''):'<p class="muted" style="margin:8px">Ajoute d\'abord des vêtements avec le bouton + du bas.</p>';
+ $('#cab-drawer').hidden=!S.cabCat;
+ if(S.cabCat){$('#cab-dt').textContent=lab(CATS,S.cabCat);
+  $('#cab-strip').innerHTML=S.items.filter(i=>i.cat===S.cabCat).map(i=>`<button data-sid="${esc(i.id)}"><div class="tile">${pic(i)}</div><div class="cap"><b>${esc(i.name||CATL[i.cat])}</b></div></button>`).join('')||'<p class="muted">Rien dans cette rubrique.</p>';
+  $('#cab-strip').querySelectorAll('img').forEach(m=>m.draggable=false)}}
+function cabAdd(id,y){S.cab=S.cab.filter(c=>c.id!==id);const c=norm({id});if(typeof y==='number'){c.y=y;norm(c)}S.cab.push(c);S.cabSel=-1;saveCab();rCab()}
+function layer(k,front){const zs=S.cab.map(c=>c.z);S.cab[k].z=front?Math.max(...zs)+1:Math.min(...zs)-1;saveCab();rCab()}
+$('#go-cab').onclick=()=>$('#cab-h').scrollIntoView({behavior:'smooth',block:'start'});
+$('#cab-add').onclick=e=>{e.stopPropagation();const m=$('#cab-menu');m.hidden=!m.hidden;$('#cab-add').setAttribute('aria-expanded',!m.hidden);$('#cab-ctx').hidden=true};
+$('#cab-menu').onclick=e=>{const b=e.target.closest('[data-cc]');if(!b)return;S.cabCat=b.dataset.cc;$('#cab-menu').hidden=true;$('#cab-add').setAttribute('aria-expanded','false');rCab();$('#cab-drawer').scrollIntoView({block:'nearest',behavior:'smooth'})};
+document.addEventListener('click',e=>{if(!e.target.closest('#cab-menu,#cab-add')&&!$('#cab-menu').hidden){$('#cab-menu').hidden=true;$('#cab-add').setAttribute('aria-expanded','false')}
+ if(!e.target.closest('#cab-ctx')&&!$('#cab-ctx').hidden&&!S.ctxJust)$('#cab-ctx').hidden=true;S.ctxJust=false});
+$('#cab').addEventListener('contextmenu',e=>e.preventDefault());
+const act=(k,a)=>{if(k<0||!S.cab[k])return;if(a==='del'){S.cab.splice(k,1);S.cabSel=-1;saveCab();rCab();toast('Retiré de la cabine')}
+ else if(a==='front'||a==='back')layer(k,a==='front');
+ else{const b=cbx(itm(S.cab[k].id));S.cab[k].y=Math.max(0,Math.min(100-b[1],S.cab[k].y+(a==='up'?-4:4)));saveCab();rCab()}};
+$('#cab-tools').onclick=e=>{const b=e.target.closest('[data-ct]');if(b)act(S.cabSel,b.dataset.ct)};
+$('#cab-ctx').onclick=e=>{const b=e.target.closest('[data-cx]');if(!b)return;const k=+$('#cab-ctx').dataset.k;$('#cab-ctx').hidden=true;act(k,b.dataset.cx)};
+$('#cab-save').onclick=()=>{if(S.cab.length)outfitForm({ids:S.cab.slice().sort((a,b)=>a.y-b.y).map(c=>c.id)})};
+$('#cab-clear').onclick=e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer : vider';setTimeout(()=>{b.dataset.c='';b.textContent='Vider la cabine'},4000);return}
+ b.dataset.c='';b.textContent='Vider la cabine';S.cab=[];S.cabSel=-1;saveCab();rCab()};
+/* glissière : appui court = sélection, appui long = menu devant/derrière, glisser = déplacer */
+let dr=null;
+const inRect=(e,el)=>{const r=el.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom};
+function yAt(e,k){const r=$('#cab-in').getBoundingClientRect(),b=cbx(itm(k));return (e.clientY-r.top)/r.height*100-b[1]/2}
+function endDrag(){if(dr){clearTimeout(dr.t);if(dr.g)dr.g.remove();if(dr.el)dr.el.classList.remove('moving','out')}$('#cab').classList.remove('over');dr=null}
+$('#cab-strip').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-sid]');if(!b||e.button>0)return;dr={id:b.dataset.sid,from:'strip',x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:false}});
+$('#cab-in').addEventListener('pointerdown',e=>{const b=e.target.closest('.cab-it');if(!b||e.button>0)return;const k=+b.dataset.k;
+ dr={k,from:'cab',el:b,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:false,dy:0};try{b.setPointerCapture(e.pointerId)}catch(err){}
+ const r=b.getBoundingClientRect();dr.dy=e.clientY-r.top;
+ dr.t=setTimeout(()=>{if(!dr||dr.on)return;const ctx=$('#cab-ctx'),cr=$('#cab').getBoundingClientRect(),br=b.getBoundingClientRect();
+  ctx.dataset.k=k;ctx.hidden=false;ctx.style.left=Math.max(8,Math.min(cr.width-190,br.left-cr.left+br.width/2-85))+'px';ctx.style.top=Math.max(8,Math.min(cr.height-170,br.top-cr.top+br.height/2-70))+'px';
+  S.ctxJust=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(err){}dr.long=true},480)});
+document.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.pid)return;
+ if(!dr.on){const dx=e.clientX-dr.x0,dy=e.clientY-dr.y0;if(Math.hypot(dx,dy)<9||dr.long)return;clearTimeout(dr.t);
+  if(dr.from==='strip'&&Math.abs(dx)>Math.abs(dy)*1.2){dr=null;return}
+  dr.on=true;$('#cab-ctx').hidden=true;
+  if(dr.from==='strip'){const i=itm(dr.id);dr.g=document.createElement('div');dr.g.className='ghost';dr.g.innerHTML=pic(i);document.body.append(dr.g)}else dr.el.classList.add('moving')}
+ e.preventDefault();const over=inRect(e,$('#cab'));$('#cab').classList.toggle('over',over&&dr.from==='strip');
+ if(dr.g){dr.g.style.left=e.clientX+'px';dr.g.style.top=e.clientY+'px'}
+ else{const r=$('#cab-in').getBoundingClientRect(),c=S.cab[dr.k],b=cbx(itm(c.id));c.y=Math.max(0,Math.min(100-b[1],(e.clientY-dr.dy-r.top)/r.height*100));dr.el.style.top=c.y+'%';dr.el.classList.toggle('out',!over)}},{passive:false});
+document.addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.pid)return;const d=dr;clearTimeout(d.t);
+ if(d.long){endDrag();return}
+ if(!d.on){endDrag();if(d.from==='strip'){cabAdd(d.id);toast('Ajouté à la cabine')}else{S.cabSel=S.cabSel===d.k?-1:d.k;rCab()}return}
+ const over=inRect(e,$('#cab'));endDrag();
+ if(d.from==='strip'){if(over)cabAdd(d.id,yAt(e,d.id))}
+ else if(!over){S.cab.splice(d.k,1);S.cabSel=-1;saveCab();rCab();toast('Retiré de la cabine')}
+ else{S.cabSel=-1;saveCab();rCab()}});
+document.addEventListener('pointercancel',()=>{if(dr&&dr.from==='cab'){saveCab();rCab()}endDrag()});
+
 /* ---------- mode d'emploi ---------- */
 const K=(t,c='')=>`<span class="k ${c}">${t}</span>`;
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -698,6 +840,10 @@ const HELP=[
  <div class="tip"><b>À quoi ça sert ?</b>L'appli te proposera plus souvent les vêtements que tu oublies.</div>`},
 {id:'outfit',t:'Créer une tenue',go:'outfits',body:()=>`<ol><li>En bas, tap sur l'onglet <b>«&nbsp;Tenues&nbsp;»</b>.</li><li>Tap sur ${K('Composer','w')}.</li><li>Écris un nom. Par exemple : «&nbsp;Dîner du samedi&nbsp;».</li><li>Tap sur chaque vêtement de la tenue. Une coche orange ✓ apparaît dessus.</li><li>Erreur ? Tap une 2<sup>e</sup> fois sur le vêtement pour l'enlever.</li><li>Tap sur ${K('Enregistrer la tenue','w')}.</li></ol>
  <div class="tip"><b>Raccourci</b>Une tenue proposée le matin te plaît ? Tap sur ${K('Enregistrer la tenue')} juste en dessous.</div>`},
+{id:'cabine',t:'La cabine d\'essayage',go:'outfits',body:()=>`<ol><li>En bas, tap sur l'onglet <b>« Tenues »</b> (le t-shirt). Puis tap sur <b>« Aller à la cabine d'essayage »</b>.</li><li>Dans la cabine, tap sur le rond ${K('+','o')}.</li><li>Tap sur une rubrique : Hauts, Bas, Chaussures…</li><li>Tes vêtements de cette rubrique s'affichent sous la cabine. Fais-en glisser un dans la cabine. Ou tap simplement dessus.</li><li>Pour le placer, fais-le glisser vers le haut ou vers le bas. Il reste toujours au centre.</li><li>La tenue te plaît ? Tap sur ${K('Enregistrer la tenue','w')}.</li></ol>
+ <div class="tip"><b>Devant ou derrière</b>Garde le doigt appuyé sur un vêtement de la cabine : un menu s'ouvre. Tap sur <b>« Passer devant »</b> ou <b>« Passer derrière »</b>.</div>
+ <div class="tip"><b>Sans glisser</b>Tap sur un vêtement de la cabine. Des boutons apparaissent dessous : ${K('Monter')}, ${K('Descendre')}, ${K('Devant')}, ${K('Derrière')} et ${K('Retirer')}.</div>
+ <div class="tip"><b>Enlever un vêtement</b>Fais-le glisser hors de la cabine, ou utilise ${K('Retirer')}.</div>`},
 {id:'edit',t:'Retrouver, modifier, effacer',go:'closet',body:()=>`<ol><li>En bas, tap sur l'onglet <b>«&nbsp;Penderie&nbsp;»</b> (le cintre).</li><li>Pour chercher, écris un mot dans la case <b>«&nbsp;Rechercher&nbsp;»</b>. Ou tap sur une catégorie : Hauts, Bas…</li><li>Tap sur le vêtement pour l'ouvrir.</li><li>Pour changer quelque chose, tap sur ${K('Modifier')}.</li><li>Pour l'effacer, tap sur ${K('Supprimer')}, puis ${K('Confirmer la suppression','w')}.</li></ol>
  <div class="tip"><b>Bon à savoir</b>Les rangées de boutons (catégories, couleurs) continuent sur le côté. Glisse le doigt dessus pour voir la suite.</div>
  <div class="tip"><b>Fermer une fenêtre</b>Tap sur la croix ${K('×')} en haut à droite.</div>`},
